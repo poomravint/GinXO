@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GinxO</title>
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--line:#475569;--txt:#f8fafc;--coral:#fb7185;--amber:#fbbf24;--cyan:#22d3ee;--green:#34d399}
+*{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}
+body{background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,"Leelawadee UI","Noto Sans Thai",sans-serif;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+main{max-width:760px;margin:auto;display:grid;gap:12px}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 14px}
+button{font-weight:700;cursor:pointer}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.pri{background:var(--coral);border-color:var(--coral);color:#190309}
+.warn{border-color:var(--amber);color:var(--amber)}
+h1{font-size:3.6rem;color:var(--amber);text-align:center;text-shadow:4px 4px 0 var(--coral)}
+h2{font-size:1.2rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>button{flex:1}
+.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
+#home button{min-height:88px;font-size:1.3rem}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 40px;gap:6px}
+#grid.blur{filter:blur(14px);pointer-events:none;user-select:none}
+.cell{position:relative;aspect-ratio:1;border:3px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.cell textarea{width:100%;height:100%;resize:none;border:0;background:none;color:inherit;font-family:inherit;font-weight:700;font-size:clamp(16px,3.5vw,22px);line-height:1.4;text-align:center;padding:26% 4px 4px}
+.cell[data-m="1"]{border-color:var(--green);background:#064e3b}
+.cell[data-m="2"]{border-color:var(--amber);background:#78350f}
+.cell[data-m="3"]{border-color:var(--coral);background:#4c0519}
+.cell.dup{border-style:dashed;border-color:var(--coral)}
+.cell i{position:absolute;top:2px;right:8px;font-style:normal;font-size:1.3rem;font-weight:900;pointer-events:none}
+.locked textarea{pointer-events:none}
+.locked .cell{cursor:pointer}
+.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(.9) rotate(-3deg)}}
+.bonus{display:grid;place-items:center;border-radius:10px;border:2px dashed var(--line);color:var(--line);font-weight:800;min-height:32px}
+.bonus.on{color:var(--amber);border-color:var(--amber)}
+.big{font-size:2rem;font-weight:900;color:var(--cyan)}
+#card{min-height:220px;display:grid;place-items:center;text-align:center;font-size:1.8rem;font-weight:800;border:4px solid var(--cyan);border-radius:20px;background:var(--card);padding:20px}
+.flip{animation:flip .5s}
+@keyframes flip{from{transform:rotateY(90deg)}}
+#hist{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+#hist span{flex:0 0 160px;border:2px solid var(--line);border-radius:12px;padding:8px}
+.bonusIn input{width:64px}
+dialog{margin:auto;max-width:340px;background:var(--card);color:var(--txt);border:2px solid var(--amber);border-radius:16px;padding:20px}
+dialog::backdrop{background:#000a}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="row"><button id="back" hidden>← Home</button><span style="flex:1"></span><button id="snd"></button></div>
+
+<section id="home" class="box">
+  <h1>JinxO</h1>
+  <button class="pri" data-go="player">Player Mode<br><small>My Boards and Scores</small></button>
+  <button data-go="host">Controller Mode<br><small>Topic</small></button>
+  <details><summary>Rules</summary>
+    <p>• เล่น 4–7 คน 3 รอบ แต่ละรอบมี 3 หัวข้อ เขียนหัวข้อละ 3 คำตอบลงช่องใดก็ได้<br>
+    • คำตอบยาวไม่เกิน 2 คำ (ยกเว้นชื่อเฉพาะ) และห้ามซ้ำบนกระดาน<br>
+    • ผลัดกันพูดคำตอบทีละคำ ถ้าตรงกันหลายคน ให้วงกลม (+1)<br>
+    • ตรงกับคนอื่นแค่คนเดียว ตะโกน “Jinx!” วงกลมและระบายดาว (รวม +3)<br>
+    • ไม่มีใครตรง คนที่พูดกากบาท (0)<br>
+    • วงครบทั้งแถวหรือคอลัมน์ ได้โบนัส<br>
+    • จบรอบเมื่อมีคนทำเครื่องหมายครบ คะแนนรวม 3 รอบสูงสุดชนะ</p>
+  </details>
+  <button id="newRound" class="warn">Next Round</button>
+  <button id="reset">Reset Game</button>
+</section>
+
+<section id="player" hidden style="display:grid;gap:12px">
+  <div class="row"><button id="lock"></button><button id="shuffle">Swap</button><button id="blur"></button></div>
+  <p id="help"></p>
+  <div id="grid"></div>
+  <div class="box">
+    <div class="row"><span>Score</span><span class="big" id="score"></span><span id="status" style="flex:1"></span></div>
+    <div class="row"><button id="minus">− 1</button><button id="plus">+ 1</button><button id="bank" class="pri">Save Score</button></div>
+    <div>Total Score <span class="big" id="total"></span></div>
+    <div id="rounds"></div>
+  </div>
+  <details class="box"><summary>ตั้งค่าโบนัส (ตรวจให้ตรงกับกระดานจริง)</summary>
+    <div class="bonusIn row" id="rowB"><span>แถว บน→ล่าง</span></div>
+    <div class="bonusIn row" id="colB"><span>คอลัมน์ ซ้าย→ขวา</span></div>
+  </details>
+</section>
+
+<section id="host" hidden style="display:grid;gap:12px">
+  <div id="card"></div>
+  <button id="draw" class="pri" style="min-height:72px;font-size:1.5rem">จั่ว / สุ่ม</button>
+  <div class="row"><label for="sec">จับเวลา</label><select id="sec"><option value="0">ปิด</option><option value="15">15 วินาที</option><option value="30">30 วินาที</option></select><button id="timer">เริ่มจับเวลา</button><span class="big" id="clock" aria-live="polite"></span></div>
+  <h2>ประวัติที่ออกไปแล้ว</h2>
+  <div id="hist"></div>
+  <button id="newRound2" class="warn">เริ่มรอบใหม่</button>
+</section>
+</main>
+<dialog id="dlg"><p id="msg"></p><div class="row" style="margin-top:16px"><button id="no">ยกเลิก</button><button id="yes" class="pri">ยืนยัน</button></div></dialog>
+
+<script>
+// ===== แก้หัวข้อได้ที่นี่ (ข้อความละ 1 หัวข้อ) =====
+const CARDS = [
+"อาหารตามสั่งยอดฮิต", "ผลไม้สีเหลือง", "เครื่องดื่มเย็น ๆ", "ขนมในร้านสะดวกซื้อ", "ของหวานไทย",
+    "เมนูหมูกระทะ/ชาบูที่ต้องสั่ง", "ท็อปปิ้งพิซซ่า", "ของกินในตลาดนัด", "เมนูเส้นยอดฮิต", "ผลไม้รสเปรี้ยว",
+    "เมนูไข่อร่อย ๆ", "เครื่องปรุงบนโต๊ะอาหาร", "ขนมขบเคี้ยวตอนดูหนัง", "ของกินที่ต้องกินตอนร้อน", "เมนูยามดึก",
+    "อาหารเช้าสไตล์ไทย", "รสชาติไอศกรีมยอดฮิต", "ของทอดน่ากิน", "น้ำจิ้มคู่ใจ", "ของกินที่กลิ่นแรง",
+    "ขนมปัง/เบเกอรี่", "เมนูจากเนื้อไก่", "ของฝากจากต่างจังหวัด", "เครื่องดื่มร้อน", "ผักที่หลายคนไม่ชอบกิน",
+    "ของกินที่ห้ามกินตอนลดน้ำหนัก","ของที่อยู่ในตู้เย็น", "สิ่งที่ทำก่อนนอน", "ของในห้องน้ำ", "เครื่องใช้ไฟฟ้า", "ของที่มีกลิ่นหอม",
+    "สิ่งที่เป็นสีแดง", "ของที่อยู่ในกระเป๋าตังค์", "ของบนโต๊ะทำงาน", "ของที่ต้องพกเวลาเดินทาง", "สิ่งที่ทำหลังตื่นนอน",
+    "ของที่อยู่ในห้องครัว", "ของที่มักทำหายบ่อย", "ของใช้ในห้องนอน", "สิ่งที่เป็นสีดำ", "สิ่งที่เป็นสีเขียว",
+    "ของที่มีลักษณะกลม", "ของที่มีน้ำหนักมาก", "ของที่แตกหักง่าย", "ของที่พังบ่อย", "งานอดิเรกอยู่บ้าน",
+    "กิจกรรมวันหยุด", "สิ่งที่ทำตอนรถติด", "ของขวัญวันเกิดยอดฮิต", "ของที่อยู่ในรถยนต์", "สิ่งของในห้องนั่งเล่น",
+    "ของที่ซื้อตอนเซลส์", "ของที่อยู่ในกระเป๋าผู้หญิง", "ของที่ผู้ชายชอบซื้อ", "สิ่งของที่ต้องชาร์จแบต", "สิ่งที่คนชอบลืมเวลาออกจากบ้าน",
+    "ของที่ไม่ควรซื้อเป็นของขวัญ", "สิ่งที่ต้องทำตอนไฟดับ", "ยานพาหนะ","สัตว์ในสวนสัตว์", "จังหวัดที่อยากไปเที่ยว", "ของที่พกไปทะเล", "สิ่งที่เห็นบนท้องฟ้า", "สัตว์เลี้ยงยอดนิยม",
+    "สัตว์ที่ออกหากินกลางคืน", "สัตว์ที่ว่ายน้ำเก่ง", "สัตว์ที่มีปีก", "สัตว์ที่น่ากลัว", "สัตว์ที่ตัวเล็กมาก",
+    "ดอกไม้ที่รู้จัก", "สิ่งที่อยู่ในป่า", "สถานที่ออกเดต", "สถานที่ในห้างสรรพสินค้า", "สถานที่ท่องเที่ยวในกรุงเทพฯ",
+    "ประเทศที่อยากไป", "สิ่งที่เห็นในโรงพยาบาล", "สิ่งที่เห็นในงานวัด", "สถานที่เงียบสงบ", "สิ่งที่อยู่ใต้ทะเล",
+    "สิ่งที่พบในสวนสาธารณะ", "ภัยธรรมชาติ", "สภาพอากาศ", "สิ่งที่อยู่ในอวกาศ", "เทศกาลไทย","กีฬาที่ใช้ลูกบอล", "แอปในมือถือ", "แนวหนังยอดฮิต", "ตัวละครดิสนีย์/การ์ตูน", "ซูเปอร์ฮีโร่",
+    "เพลงอกหัก", "สิ่งที่คนชอบโพสต์ลงโซเชียล", "เกมมือถือยอดฮิต", "ของเล่นในวัยเด็ก", "เครื่องดนตรี",
+    "รายการทีวี/ยูทูบ", "กีฬาที่ไม่ใช้ลูกบอล", "ท่าออกกำลังกาย", "สไตล์การแต่งตัว", "สัตว์ในเทพนิยาย",
+    "พลังวิเศษที่อยากมี", "แบรนด์รถยนต์", "แบรนด์มือถือ/ไอที", "สติกเกอร์ไลน์ที่ส่งบ่อย","ของในกระเป๋านักเรียน", "อาชีพในฝัน", "วิชาในโรงเรียน", "สิ่งที่ทำให้มาสาย", "เหตุผลที่ลืมทำการบ้าน",
+    "ข้ออ้างเวลาลางาน/ลาเรียน", "สิ่งที่ทำตอนประชุม/เรียนแล้วเบื่อ", "ของที่อยู่ในสำนักงาน", "คำพูดติดปากของครู","เหตุผลที่นอนไม่หลับ", "มุกตลก/คำติดปาก", "สิ่งที่ทำให้หัวร้อน", "สิ่งที่ทำให้มีความสุข", "คำพูดติดปากของแม่",
+    "เรื่องผี/สิ่งที่น่ากลัวตอนเด็ก", "สิ่งที่อยากทำถ้าถูกรางวัลที่ 1", "เรื่องที่คนชอบเถียงกัน", "ของที่อยู่ในงานแต่ง", "ของที่อยู่ในงานปาร์ตี้",
+    "นิสัยที่น่ารัก", "นิสัยที่น่ารำคาญ"
+];
+// ค่าโบนัสเริ่มต้น ปรับให้ตรงกับกระดานจริง
+const DEF_ROW=[3,3,3], DEF_COL=[3,3,3];
+
+const KEY="jinxo-v1", $=id=>document.getElementById(id);
+const fresh=()=>({view:"home",sound:true,locked:false,blur:false,cells:Array(9).fill(""),marks:Array(9).fill(0),adj:0,banked:false,rounds:[],drawn:[],sec:0,rowB:[...DEF_ROW],colB:[...DEF_COL]});
+let S=fresh();
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let ac;
+function beep(f=600,d=.08,t=0){
+  if(!S.sound)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;
+    o.frequency.value=f;g.gain.setValueAtTime(.2,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+    o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d);
+  }catch(e){}
+}
+function ask(text,fn){$("msg").textContent=text;$("dlg").showModal();$("yes").onclick=()=>{$("dlg").close();fn()}}
+$("no").onclick=()=>$("dlg").close();
+
+const lines=()=>[0,1,2].map(i=>({row:[0,1,2].map(j=>i*3+j),col:[0,1,2].map(j=>j*3+i)}));
+const full=a=>a.every(i=>S.marks[i]==1||S.marks[i]==2);
+function score(){
+  let n=S.marks.reduce((a,m)=>a+(m==1?1:m==2?3:0),0);
+  lines().forEach((l,i)=>{if(full(l.row))n+=+S.rowB[i]||0;if(full(l.col))n+=+S.colB[i]||0});
+  return Math.max(0,n+S.adj);
+}
+
+// สร้างกระดาน: 3x3 + โบนัสด้านขวาและด้านล่าง
+const cells=[],rowEl=[],colEl=[];
+const bonusEl=()=>{const d=document.createElement("div");d.className="bonus";$("grid").append(d);return d};
+for(let i=0;i<9;i++){
+  const c=document.createElement("div");c.className="cell";
+  c.innerHTML=`<textarea maxlength="30" aria-label="ช่องคำตอบ ${i+1}"></textarea><i></i>`;
+  const t=c.firstChild;
+  t.oninput=()=>{S.cells[i]=t.value;save();render()};
+  c.onclick=()=>{
+    if(!S.locked||S.banked)return;
+    S.marks[i]=(S.marks[i]+1)%4;save();render();
+    c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");
+    beep([300,600,900,180][S.marks[i]]);
+  };
+  c.onkeydown=e=>{if(S.locked&&(e.key=="Enter"||e.key==" ")){e.preventDefault();c.click()}};
+  $("grid").append(c);cells.push(c);
+  if(i%3==2)rowEl.push(bonusEl());
+}
+for(let i=0;i<3;i++)colEl.push(bonusEl());
+["rowB","colB"].forEach(k=>[0,1,2].forEach(i=>{
+  const n=document.createElement("input");n.type="number";n.min=0;n.id=k+i;n.setAttribute("aria-label","โบนัส "+(i+1));
+  n.oninput=()=>{S[k][i]=+n.value||0;save();render()};
+  $(k).append(n);
+}));
+
+function render(){
+  ["home","player","host"].forEach(v=>$(v).hidden=S.view!=v);
+  $("back").hidden=S.view=="home";
+  $("snd").textContent=S.sound?"🔊 Mute":"🔇 Unmute";
+  $("lock").textContent=S.locked?"🔒 Play mode":"✏️ Edit mode";
+  $("shuffle").disabled=S.locked;
+  $("blur").textContent=S.blur?"👁 Show board":"🙈 Hide board";
+  $("help").textContent=S.locked?"แตะช่องเพื่อสลับ: วง → Jinx → กากบาท → ว่าง":"พิมพ์คำตอบ เสร็จแล้วกดล็อกเพื่อเริ่มทำเครื่องหมาย (ช่องเส้นประคือคำซ้ำ)";
+  $("grid").className=(S.locked?"locked ":"")+(S.blur?"blur":"");
+  $("grid").inert=S.blur;
+  const words=S.cells.map(w=>w.trim().toLowerCase());
+  cells.forEach((c,i)=>{
+    const t=c.firstChild;
+    if(t.value!==S.cells[i])t.value=S.cells[i];
+    t.readOnly=S.locked;t.tabIndex=S.locked?-1:0;c.tabIndex=S.locked?0:-1;
+    c.dataset.m=S.marks[i];
+    c.children[1].textContent=["☆","◯","★","✕"][S.marks[i]];
+    c.classList.toggle("dup",!!words[i]&&words.indexOf(words[i])!=words.lastIndexOf(words[i]));
+  });
+  lines().forEach((l,i)=>{
+    [[rowEl[i],l.row,S.rowB[i]],[colEl[i],l.col,S.colB[i]]].forEach(([e,a,v])=>{e.textContent="+"+v;e.classList.toggle("on",full(a))});
+    ["rowB","colB"].forEach(k=>{const n=$(k+i);if(document.activeElement!=n)n.value=S[k][i]});
+  });
+  $("score").textContent=score();
+  const jinx=S.marks.filter(m=>m==2).length;
+  $("status").textContent=(S.banked?"✅ Saved":"⏳ Not Save")+" | ★ Jinx "+jinx;
+  ["plus","minus","bank"].forEach(id=>$(id).disabled=S.banked);
+  $("total").textContent=S.rounds.reduce((a,b)=>a+b,0);
+  $("rounds").textContent=S.rounds.length?S.rounds.map((r,i)=>`Round ${i+1}: ${r}`).join("  |  "):"0 Round";
+  $("card").textContent=S.drawn.at(-1)||"กดจั่วเพื่อเปิดหัวข้อแรก";
+  const left=CARDS.filter(c=>!S.drawn.includes(c)).length;
+  $("draw").textContent=left?`จั่ว / สุ่ม (เหลือ ${left})`:"การ์ดหมดแล้ว";
+  $("draw").disabled=!left;
+  $("hist").replaceChildren(...[...S.drawn].reverse().map((c,i)=>{const s=document.createElement("span");s.textContent=`${S.drawn.length-i}. ${c}`;return s}));
+  $("sec").value=S.sec;
+  $("timer").disabled=!S.sec;
+}
+
+// จับเวลา
+let tick;
+function stop(){clearInterval(tick);tick=0;$("clock").textContent="";$("timer").textContent="เริ่มจับเวลา"}
+$("timer").onclick=()=>{
+  if(tick)return stop();
+  const end=Date.now()+S.sec*1000;
+  beep(500);$("timer").textContent="หยุด";$("clock").textContent=S.sec;
+  tick=setInterval(()=>{
+    const n=Math.ceil((end-Date.now())/1000);
+    if(n<=0){stop();$("clock").textContent="หมดเวลา!";[0,.25,.5].forEach(t=>beep(950,.2,t));navigator.vibrate?.(400)}
+    else if($("clock").textContent!=n){$("clock").textContent=n;if(n<=3)beep(700)}
+  },200);
+};
+$("sec").onchange=e=>{S.sec=+e.target.value;stop();save();render()};
+
+const act=(id,fn)=>$(id).onclick=()=>{fn();save();render()};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.view=b.dataset.go;save();render();scrollTo(0,0)});
+act("back",()=>{S.view="home";stop()});
+act("snd",()=>{S.sound=!S.sound;beep()});
+act("lock",()=>{S.locked=!S.locked;beep(450)});
+act("blur",()=>{S.blur=!S.blur});
+act("plus",()=>{S.adj++;beep(700)});
+act("minus",()=>{if(score()>0)S.adj--;beep(300)});
+$("shuffle").onclick=()=>ask("สลับตำแหน่งคำตอบ? เครื่องหมายจะถูกล้าง",()=>{
+  for(let i=8;i>0;i--){const j=Math.random()*(i+1)|0;[S.cells[i],S.cells[j]]=[S.cells[j],S.cells[i]]}
+  S.marks.fill(0);save();render();
+});
+$("bank").onclick=()=>ask(`บันทึก ${score()} คะแนนเป็นรอบที่ ${S.rounds.length+1}?`,()=>{S.rounds.push(score());S.banked=true;beep(900,.3);save();render()});
+act("draw",()=>{
+  const pool=CARDS.filter(c=>!S.drawn.includes(c));
+  if(!pool.length)return;
+  S.drawn.push(pool[Math.random()*pool.length|0]);
+  stop();beep(520);beep(780,.1,.1);
+  const c=$("card");c.classList.remove("flip");void c.offsetWidth;c.classList.add("flip");
+});
+const newRound=()=>ask(S.banked?"เริ่มรอบใหม่? กระดานและกองการ์ดจะถูกรีเซ็ต":"เริ่มรอบใหม่? คะแนนรอบนี้ยังไม่บันทึก และจะหายไป",()=>{
+  stop();Object.assign(S,{cells:Array(9).fill(""),marks:Array(9).fill(0),adj:0,banked:false,locked:false,blur:false,drawn:[]});save();render();
+});
+$("newRound").onclick=$("newRound2").onclick=newRound;
+$("reset").onclick=()=>ask("ล้างข้อมูลทั้งหมด? คะแนน ประวัติ และการตั้งค่าจะหายถาวร",()=>{
+  stop();try{localStorage.removeItem(KEY)}catch(e){}S=fresh();render();
+});
+render();
+</script>
+</body>
+</html>
