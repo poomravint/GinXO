@@ -55,7 +55,7 @@ dialog::backdrop{background:#000a}
 <div class="row"><button id="back" hidden>← Home</button><span style="flex:1"></span><button id="snd"></button></div>
 
 <section id="home" class="box">
-  <h1>JinxO</h1>
+  <h1>GinxO</h1>
   <button class="pri" data-go="player">Player Mode<br><small>My Boards and Scores</small></button>
   <button data-go="host">Controller Mode<br><small>Topic</small></button>
   <details><summary>Rules</summary>
@@ -79,6 +79,7 @@ dialog::backdrop{background:#000a}
     <div class="row"><span>Score</span><span class="big" id="score"></span><span id="status" style="flex:1"></span></div>
     <div class="row"><button id="minus">− 1</button><button id="plus">+ 1</button><button id="bank" class="pri">Save Score</button></div>
     <div>Total Score <span class="big" id="total"></span></div>
+    <button id="newRound2" class="warn" type="button">Next round</button>
     <div id="rounds"></div>
   </div>
   <details class="box"><summary>ตั้งค่าโบนัส (ตรวจให้ตรงกับกระดานจริง)</summary>
@@ -187,7 +188,7 @@ function render(){
   $("lock").textContent=S.locked?"🔒 Play mode":"✏️ Edit mode";
   $("shuffle").disabled=S.locked;
   $("blur").textContent=S.blur?"👁 Show board":"🙈 Hide board";
-  $("help").textContent=S.locked?"แตะช่องเพื่อสลับ: วง → Jinx → กากบาท → ว่าง":"พิมพ์คำตอบ เสร็จแล้วกดล็อกเพื่อเริ่มทำเครื่องหมาย (ช่องเส้นประคือคำซ้ำ)";
+  $("help").textContent=S.locked?"แตะช่องเพื่อสลับ: วง → Ginx → กากบาท → ว่าง":"พิมพ์คำตอบ เสร็จแล้วกดล็อกเพื่อเริ่มทำเครื่องหมาย (ช่องเส้นประคือคำซ้ำ)";
   $("grid").className=(S.locked?"locked ":"")+(S.blur?"blur":"");
   $("grid").inert=S.blur;
   const words=S.cells.map(w=>w.trim().toLowerCase());
@@ -205,7 +206,7 @@ function render(){
   });
   $("score").textContent=score();
   const jinx=S.marks.filter(m=>m==2).length;
-  $("status").textContent=(S.banked?"✅ Saved":"⏳ Not Save")+" | ★ Jinx "+jinx;
+  $("status").textContent=(S.banked?"✅ Saved":"⏳ Not Save")+" | ★ Ginx "+jinx;
   ["plus","minus","bank"].forEach(id=>$(id).disabled=S.banked);
   $("total").textContent=S.rounds.reduce((a,b)=>a+b,0);
   $("rounds").textContent=S.rounds.length?S.rounds.map((r,i)=>`Round ${i+1}: ${r}`).join("  |  "):"0 Round";
