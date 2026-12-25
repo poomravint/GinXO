@@ -94,7 +94,7 @@ dialog::backdrop{background:#000a}
   <div class="row"><label for="sec">จับเวลา</label><select id="sec"><option value="0">ปิด</option><option value="15">15 วินาที</option><option value="30">30 วินาที</option></select><button id="timer">เริ่มจับเวลา</button><span class="big" id="clock" aria-live="polite"></span></div>
   <h2>ประวัติที่ออกไปแล้ว</h2>
   <div id="hist"></div>
-  <button id="newRound2" class="warn">เริ่มรอบใหม่</button>
+  <button id="newRound3" class="warn">Next round</button>
 </section>
 </main>
 <dialog id="dlg"><p id="msg"></p><div class="row" style="margin-top:16px"><button id="no">ยกเลิก</button><button id="yes" class="pri">ยืนยัน</button></div></dialog>
@@ -257,7 +257,7 @@ act("draw",()=>{
 const newRound=()=>ask(S.banked?"เริ่มรอบใหม่? กระดานและกองการ์ดจะถูกรีเซ็ต":"เริ่มรอบใหม่? คะแนนรอบนี้ยังไม่บันทึก และจะหายไป",()=>{
   stop();Object.assign(S,{cells:Array(9).fill(""),marks:Array(9).fill(0),adj:0,banked:false,locked:false,blur:false,drawn:[]});save();render();
 });
-$("newRound").onclick=$("newRound2").onclick=newRound;
+$("newRound").onclick = $("newRound2").onclick = $("newRound3").onclick = newRound;
 $("reset").onclick=()=>ask("ล้างข้อมูลทั้งหมด? คะแนน ประวัติ และการตั้งค่าจะหายถาวร",()=>{
   stop();try{localStorage.removeItem(KEY)}catch(e){}S=fresh();render();
 });
